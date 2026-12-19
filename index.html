@@ -1,22 +1,211 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagos a proveedores</title><style>
-:root{--bg:#06100f;--panel:rgba(0,0,0,.68);--a:#63ffe5;--text:#edfffb;--muted:#9dc7c0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#12312c,#050807 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:24px}.hero h1{color:var(--a);margin:0}.hero p,.note{color:var(--muted)}.card{background:var(--panel);border:1px solid rgba(99,255,229,.2);border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 12px 35px rgba(0,0,0,.25)}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.f{grid-column:span 3}.wide{grid-column:span 6}label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:6px}input,select,button{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #28554e;background:#091512;color:var(--text);font:inherit}button{cursor:pointer;background:var(--a);color:#001713;border:0;font-weight:800}.secondary{background:#173b35;color:var(--a);border:1px solid #2c7066}.hidden{display:none!important}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{background:rgba(14,45,40,.65);padding:16px;border-radius:14px;border:1px solid rgba(99,255,229,.15)}.metric span{color:var(--muted)}.metric b{display:block;color:var(--a);font-size:1.7rem;margin-top:5px}.head{display:flex;justify-content:space-between;gap:12px;align-items:center}.head button{width:auto}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid rgba(99,255,229,.12)}th{color:var(--a)}td:last-child{text-align:right}.del{width:auto;padding:7px 10px}.pill{display:inline-block;color:var(--a);border:1px solid rgba(99,255,229,.3);padding:7px 11px;border-radius:999px}@media(max-width:750px){.f,.wide{grid-column:span 12}.metrics{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}.head button{width:100%}}
-</style></head><body><main class="wrap"><div class="hero"><h1>Pagos a proveedores</h1><p>Solo registra lo que te entregan. La página calcula cuánto debes pagar.</p><span id="week" class="pill"></span></div>
-<section class="card"><h2>Registrar entrega</h2><form id="form" class="grid"><div class="f"><label>Fecha</label><input id="date" type="date" required></div><div class="f"><label>Proveedor</label><select id="provider"><option>Manuelito</option><option>Papá</option></select></div><div class="wide"><label>Producto</label><select id="product"><option value="grain80">Maíz grano · saco 80 lb · $20.80</option><option value="grain100">Maíz grano · saco 100 lb · $26.00</option><option value="grain80new">Maíz grano · saco 80 lb · $21.60 (nuevo)</option><option value="grain100new">Maíz grano · saco 100 lb · $27.00 (nuevo)</option><option value="pilado50">Maíz pilado · bolsa 50 lb · $18.50</option><option value="chiche100">Chichemito · 100 lb · $35.00</option><option value="other">Otro producto…</option></select></div>
-<div id="custom" class="grid hidden" style="grid-column:span 12"><div class="wide"><label>Nombre del producto</label><input id="cname" placeholder="Ej. Semilla Guararé"></div><div class="wide"><label>¿Cómo te lo cobran?</label><select id="cmode"><option value="bag">Por bolsa / saco</option><option value="lb">Por libra</option></select></div><div id="cbag" class="grid" style="grid-column:span 12"><div class="f"><label>Libras por bolsa/saco</label><input id="clbs" type="number" min="0.01" step=".01"></div><div class="f"><label>Precio por bolsa/saco ($)</label><input id="ccost" type="number" min="0" step=".01"></div></div><div id="clb" class="f hidden"><label>Precio de compra por libra ($)</label><input id="ccostlb" type="number" min="0" step=".01"></div></div>
-<div id="bagqty" class="f"><label>Cantidad de bolsas/sacos</label><input id="bags" type="number" min="0.01" step=".01" value="1"></div><div id="lbqty" class="f hidden"><label>Cantidad de libras</label><input id="lbs" type="number" min="0.01" step=".01"></div><div class="f" style="align-self:end"><button>Guardar entrega</button></div></form></section>
-<section class="card"><div class="head"><div><h2 style="margin:0">Total de esta semana</h2><p class="note" style="margin-bottom:0">Esto es lo que debes pagar según las entregas registradas.</p></div><button id="img" class="secondary" type="button">📸 Guardar como imagen</button></div><div class="metrics"><div class="metric"><span>Manuelito</span><b id="m">$0.00</b></div><div class="metric"><span>Papá</span><b id="p">$0.00</b></div><div class="metric"><span>Total a pagar</span><b id="t">$0.00</b></div></div></section>
-<section class="card"><div class="head"><h2>Entregas de la semana</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="imgDeliveries" class="secondary" type="button">📸 Capturar entregas</button><button id="clear" class="secondary" type="button">Borrar esta semana</button></div></div><div class="scroll"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th>Cantidad</th><th>Libras</th><th>Costo por unidad</th><th>Costo total</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pagos a proveedores</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06100f;--a:#63ffe5;--text:#edfffb;--muted:#9dc7c0;--line:rgba(99,255,229,.16);--campo:#0b1b18}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#12312c,#050807 58%) no-repeat #050807;color:var(--text);font:17px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:clamp(24px,5vw,56px) clamp(18px,4vw,32px) 64px}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,6vw,2.8rem);color:var(--a)}h2{font-size:1.5rem}
+.hidden{display:none!important}.mut{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:36px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:start}
+form{display:grid;gap:14px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cabf{display:flex;align-items:center;gap:8px}.cabf h2{flex:1}.cabf input{width:auto;height:44px;padding:0 10px;font-size:16px}
+#cerrar{display:none;width:44px;height:44px;padding:0;background:none;color:var(--muted);font-size:1.7rem;font-weight:400}
+label,legend{display:block;padding:0;margin-bottom:7px;color:var(--muted);font-size:1rem}
+fieldset{border:0;margin:0;padding:0}
+input,select{width:100%;height:50px;padding:0 14px;border:1px solid #28554e;border-radius:12px;background:var(--campo);color:var(--text);font:inherit}
+button{height:50px;padding:0 20px;border:0;border-radius:12px;font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
+:is(input,select,button):focus-visible,.seg input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label{margin:0;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.seg span{display:grid;place-items:center;height:56px;border:1px solid #28554e;border-radius:12px;background:var(--campo);color:var(--muted);font-weight:600;font-size:1.1rem}
+.seg input:checked+span{background:#173b35;border-color:var(--a);color:var(--a)}
+.prods span{height:64px;align-content:center;justify-items:start;padding:0 14px;line-height:1.25}.prods b{font-weight:600;color:var(--text)}.prods small{font-size:.9rem;font-weight:400;color:var(--muted)}.prods :checked+span b{color:var(--a)}.prods :checked+span small{color:var(--text)}
+.paso{display:grid;grid-template-columns:84px 1fr 84px;gap:10px}
+.paso button{height:64px;padding:0;background:#173b35;color:var(--a);font-size:2rem;font-weight:400;touch-action:manipulation}.paso button:active{background:#2c7066}
+.cant{display:grid;margin:0;text-align:center;line-height:1}.cant input{height:42px;border:0;background:none;padding:0;text-align:center;font-weight:600;font-size:2rem;-moz-appearance:textfield;appearance:textfield}.cant span{font-size:.95rem}
+.cant input::-webkit-inner-spin-button{display:none}
+.guardar{width:100%;height:60px;background:var(--a);color:#001713;font-size:1.1rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.guardar:hover{background:#9bfff0}
+#aviso{margin:0;color:#ffc2a8}#aviso:empty{display:none}
+#barra{display:none}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:5;display:flex;align-items:center;gap:8px;width:min(440px,calc(100% - 32px));padding:6px 6px 6px 18px;border:1px solid #2c7066;border-radius:14px;background:#102420;transition:opacity .25s,visibility .25s}#toast:not(.on){opacity:0;visibility:hidden}#toast span{flex:1}#toast button{background:none;color:var(--a);padding:0 14px}
+.total{border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.45);padding:28px}
+.total .num{display:block;font-size:clamp(3rem,9vw,4.2rem);font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--a);margin:6px 0 20px}
+.num,.precio{font-variant-numeric:tabular-nums}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.fila b{display:block;font-weight:600;font-size:1.35rem;line-height:1.3}
+.sec{background:none;border:1px solid #2c7066;color:var(--a)}.sec:hover{background:#173b35}
+.fila small{display:block;color:var(--muted);font-size:.95rem;line-height:1.3}.fila small:empty{display:none}
+#img{width:100%;margin-top:10px}
+.pago{height:48px;padding:0 14px;font-size:.95rem}.pago.ok{background:#173b35;border-color:transparent}.pago:disabled{visibility:hidden}
+#nav{display:flex;align-items:center;gap:6px;width:max-content;margin:-20px 0 28px auto}#nav button{height:48px;background:none;color:var(--a);padding:0 12px}#nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav button:disabled{color:var(--muted);opacity:.4;cursor:default}#hoy{min-width:150px}
+.copia{display:flex;flex-wrap:wrap;gap:10px}.copia button{flex:0 1 220px}
+.lista{margin-top:56px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.cab div{display:flex;flex-wrap:wrap;gap:10px}.cab button{height:44px;padding:0 16px}
+ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+li{display:grid;grid-template-columns:72px 110px minmax(0,1fr) auto 44px;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+li p{margin:0;line-height:1.35}li .mut{font-size:.95rem}
+li .precio{font-weight:600;font-size:1.15rem}
+.del{width:44px;height:44px;padding:0;background:none;color:var(--muted);font-size:1.4rem;font-weight:400}.del:hover{color:var(--a)}
+li.vacio{display:block;color:var(--muted);padding:24px 0}
+@media(max-width:800px){.cols{display:block}.total{padding:22px}.lista{margin-top:40px}header{margin-bottom:22px}.wrap{padding-bottom:190px}#nav{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:auto;margin:0;justify-content:space-between}#nav button{min-width:72px;display:grid;place-items:center}.copia button{flex:1;padding:0 8px}
+#barra{display:block;position:fixed;inset:auto 0 0;z-index:2;padding:76px 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,#050807 26%)}#barra .guardar{justify-content:center;pointer-events:auto}
+#hoja{position:fixed;inset:0;z-index:4;display:flex;align-items:flex-end;background:rgba(0,0,0,.62);transition:opacity .22s,visibility .22s}#hoja form{width:100%;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#0a1714;border-top:1px solid #2c7066;border-radius:24px 24px 0 0;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#hoja:not(.on){opacity:0;visibility:hidden}#hoja:not(.on) form{transform:translateY(100%)}#cerrar{display:block}#toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+li{grid-template-columns:minmax(0,1fr) auto 44px}li .dia{grid-column:1;grid-row:1}li .quien{grid-column:1;grid-row:1;padding-left:72px}li .que{grid-column:1;grid-row:2}li .precio{grid-column:2;grid-row:1/3}li .del{grid-column:3;grid-row:1/3}}
+@media(max-width:420px){.cab div{width:100%}.cab button{flex:1;padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><h1>Pagos a proveedores</h1><span id="week" class="mut"></span></header>
+<nav id="nav" aria-label="Semanas"><button id="ant" type="button" aria-label="Semana anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="hoy" type="button">Esta semana</button><button id="sig" type="button" aria-label="Semana siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<div class="cols">
+<div id="hoja"><form id="form" novalidate>
+<div class="cabf"><h2>Entrega</h2><input id="date" type="date" required aria-label="Fecha"><button id="cerrar" type="button" aria-label="Cerrar">×</button></div>
+<div class="seg" role="radiogroup" aria-label="Proveedor"><label><input type="radio" name="prov" value="Manuelito" checked><span>Manuelito</span></label><label><input type="radio" name="prov" value="Papá"><span>Papá</span></label></div>
+<div class="seg prods" role="radiogroup" aria-label="Producto">
+<label><input type="radio" name="prod" value="grain80new"><span><b>Grano 80 lb</b><small>$21.60, nuevo</small></span></label>
+<label><input type="radio" name="prod" value="grain100new"><span><b>Grano 100 lb</b><small>$27.00, nuevo</small></span></label>
+<label><input type="radio" name="prod" value="grain80" checked><span><b>Grano 80 lb</b><small>$20.80, anterior</small></span></label>
+<label><input type="radio" name="prod" value="grain100"><span><b>Grano 100 lb</b><small>$26.00, anterior</small></span></label>
+<label><input type="radio" name="prod" value="pilado50"><span><b>Pilado 50 lb</b><small>$18.50</small></span></label>
+<label><input type="radio" name="prod" value="other"><span><b>Otro</b><small>Escribir producto</small></span></label>
+</div>
+<div class="dos otro"><div><label for="cname">Nombre</label><input id="cname" placeholder="Ej. Semilla Guararé"></div><div><label for="cmode">Se cobra</label><select id="cmode"><option value="bag">Por saco</option><option value="lb">Por libra</option></select></div></div>
+<div class="dos obag"><div><label for="clbs">Libras por saco</label><input id="clbs" type="number" inputmode="decimal" min="0.01" step=".01"></div><div><label for="ccost">Precio por saco ($)</label><input id="ccost" type="number" inputmode="decimal" min="0" step=".01"></div></div>
+<div class="olb"><label for="ccostlb">Precio por libra ($)</label><input id="ccostlb" type="number" inputmode="decimal" min="0" step=".01"></div>
+<div id="bagqty" class="paso"><button type="button" id="menos" aria-label="Quitar un saco">−</button><label class="cant"><input id="bags" type="number" inputmode="decimal" min="0.01" step=".01" value="1"><span id="uni">saco</span></label><button type="button" id="mas" aria-label="Añadir un saco">+</button></div>
+<div id="lbqty"><label for="lbs">Libras recibidas</label><input id="lbs" type="number" inputmode="decimal" min="0.01" step=".01"></div>
+<p id="aviso" role="status"></p>
+<button class="guardar"><span>Guardar</span><span id="previo" class="precio"></span></button>
+</form></div>
+<section class="total"><h2 id="tit">Total a pagar</h2><span id="t" class="num">$0.00</span>
+<div class="fila"><div><span class="mut">Manuelito</span><b id="m" class="precio">$0.00</b><small id="ms"></small></div><button class="sec pago" type="button" data-prov="Manuelito" id="mb">Marcar pagado</button></div>
+<div class="fila"><div><span class="mut">Papá</span><b id="p" class="precio">$0.00</b><small id="ps"></small></div><button class="sec pago" type="button" data-prov="Papá" id="pb">Marcar pagado</button></div>
+<button id="img" class="sec" type="button">Guardar como imagen</button></section>
+</div>
+<section class="lista"><div class="cab"><h2>Entregas de la semana</h2><div><button id="imgDeliveries" class="sec" type="button">Capturar entregas</button><button id="clear" class="sec" type="button">Borrar semana</button></div></div>
+<ul id="rows"></ul></section>
+<section class="lista"><h2>Copia de tus datos</h2><p class="mut" id="copiatxt"></p>
+<div class="copia"><button id="copia" class="sec" type="button">Guardar copia</button><button id="recupera" class="sec" type="button">Recuperar copia</button><input id="archivo" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<div id="barra"><button id="abrir" class="guardar" type="button">Nueva entrega</button></div>
+<div id="toast" role="status"><span id="ttxt"></span><button id="deshacer" type="button">Deshacer</button></div>
+<script>
+// El chichemito ya no se ofrece, pero se queda aquí para que las entregas viejas sigan calculando bien.
 const base={grain80:{name:'Maíz grano 80 lb (precio anterior)',lbs:80,cost:20.8,unitMode:'bag'},grain100:{name:'Maíz grano 100 lb (precio anterior)',lbs:100,cost:26,unitMode:'bag'},grain80new:{name:'Maíz grano 80 lb (precio nuevo)',lbs:80,cost:21.6,unitMode:'bag'},grain100new:{name:'Maíz grano 100 lb (precio nuevo)',lbs:100,cost:27,unitMode:'bag'},pilado50:{name:'Maíz pilado 50 lb',lbs:50,cost:18.5,unitMode:'bag'},chiche100:{name:'Chichemito 100 lb',lbs:100,cost:35,unitMode:'bag'}};
-let data=JSON.parse(localStorage.getItem('maizControlV1')||'{"purchases":[],"customProducts":{}}');data.purchases=data.purchases||[];data.customProducts=data.customProducts||{};
-// Los registros existentes grain80/grain100 corresponden a los precios anteriores. Las opciones nuevas usan claves independientes.
+let data=JSON.parse(localStorage.getItem('maizControlV1')||'{"purchases":[],"customProducts":{}}');data.purchases=data.purchases||[];data.customProducts=data.customProducts||{};data.paid=data.paid||{}; // paid: {lunes:{proveedor:monto pagado}}
+// Los registros grain80/grain100 son de los precios anteriores; las opciones nuevas usan claves propias.
 data.purchases.forEach(x=>{const p=({...base,...data.customProducts})[x.product];if(p){if(x.product==='pilado50')x.mode='bag';if(x.product==='grain80')x.unitCost=20.8;else if(x.product==='grain100')x.unitCost=26;else if(x.unitCost==null)x.unitCost=p.unitMode==='lb'?Number(p.costPerLb||0):Number(p.cost||0);}});localStorage.setItem('maizControlV1',JSON.stringify(data));
-const $=x=>document.getElementById(x), money=n=>'$'+Number(n||0).toFixed(2), products=()=>({...base,...data.customProducts});
-function iso(d){return d.toISOString().slice(0,10)}function weekRange(s){let d=new Date(s+'T12:00:00'),day=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-day);let b=new Date(a);b.setDate(a.getDate()+6);return[iso(a),iso(b)]}let today=iso(new Date());$('date').value=today;let [ws,we]=weekRange(today);$('week').textContent=`Semana: ${ws} → ${we}`;function inWeek(x){return x.date>=ws&&x.date<=we}
+const $=x=>document.getElementById(x), money=n=>'$'+Number(n||0).toFixed(2), prod=()=>document.querySelector('[name=prod]:checked').value, products=()=>({...base,...data.customProducts});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Fecha local (antes usaba la hora universal y en la noche saltaba al día siguiente).
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fecha=(s,o)=>new Date(s+'T12:00:00').toLocaleDateString('es-PA',o);
+function weekRange(s){let d=new Date(s+'T12:00:00'),day=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-day);let b=new Date(a);b.setDate(a.getDate()+6);return[iso(a),iso(b)]}
+let today=iso(new Date()),ws,we;$('date').value=today;
+const mueve=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+// Cambia la semana que se ve. Totales, lista e imágenes usan ws y we.
+function ir(s){
+ [ws,we]=weekRange(s);const actual=weekRange(today)[0],mes=ws.slice(0,7)===we.slice(0,7);
+ $('week').textContent='Semana del '+fecha(ws,mes?{day:'numeric'}:{day:'numeric',month:'long'})+' al '+fecha(we,{day:'numeric',month:'long'});
+ $('hoy').textContent=ws===actual?'Esta semana':ws===mueve(actual,-7)?'Semana pasada':fecha(ws,{day:'numeric',month:'short'})+' al '+fecha(we,{day:'numeric',month:'short'});
+ const fs=data.purchases.map(x=>x.date),min=fs.reduce((a,b)=>a<b?a:b,actual),max=fs.reduce((a,b)=>a>b?a:b,actual);
+ $('ant').disabled=ws<=min;$('sig').disabled=we>=max;render();
+}
+$('ant').onclick=()=>ir(mueve(ws,-7));$('sig').onclick=()=>ir(mueve(ws,7));$('hoy').onclick=()=>ir(today);
+document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(!document.hidden&&n!==today){today=n;$('date').value=n;ir(n)}});
+function inWeek(x){return x.date>=ws&&x.date<=we}
 function totals(x){let p=products()[x.product];if(!p)return{lbs:0,cost:0,label:'—',unitLabel:'—'};if(p.unitMode==='lb'||x.mode==='lb'){let q=Number(x.lbs||0),c=Number(x.unitCost??p.costPerLb??0);return{lbs:q,cost:q*c,label:q+' lb',unitLabel:money(c)+' / lb'}}let q=Number(x.bags||0),c=Number(x.unitCost??p.cost??0);return{lbs:q*Number(p.lbs||0),cost:q*c,label:q+' bolsa(s)/saco(s)',unitLabel:money(c)+' / unidad'}}
-function save(){localStorage.setItem('maizControlV1',JSON.stringify(data));render()}function render(){let ps=data.purchases.filter(inWeek),m=0,p=0;ps.forEach(x=>{let z=totals(x);x.provider==='Manuelito'?m+=z.cost:p+=z.cost});$('m').textContent=money(m);$('p').textContent=money(p);$('t').textContent=money(m+p);$('rows').innerHTML=ps.length?ps.map(x=>{let z=totals(x),pr=products()[x.product];return `<tr><td>${x.date}</td><td>${x.provider}</td><td>${pr?.name||'Producto'}</td><td>${z.label}</td><td>${z.lbs.toFixed(2)}</td><td>${z.unitLabel}</td><td>${money(z.cost)}</td><td><button class="secondary del" onclick="del('${x.id}')">×</button></td></tr>`}).join(''):'<tr><td colspan="8">Sin entregas esta semana.</td></tr>'}
-function sync(){let other=$('product').value==='other';$('custom').classList.toggle('hidden',!other);let mode=other?$('cmode').value:(products()[$('product').value]?.unitMode||'bag');$('cbag').classList.toggle('hidden',!other||mode==='lb');$('clb').classList.toggle('hidden',!other||mode!=='lb');$('bagqty').classList.toggle('hidden',mode==='lb');$('lbqty').classList.toggle('hidden',mode!=='lb')}$('product').onchange=sync;$('cmode').onchange=sync;
-$('form').onsubmit=e=>{e.preventDefault();let key=$('product').value;if(key==='other'){let name=$('cname').value.trim(),mode=$('cmode').value;if(!name)return alert('Escribe el nombre del producto.');key='custom_'+Date.now();if(mode==='bag'){let l=Number($('clbs').value),c=Number($('ccost').value);if(!(l>0)||c<0)return alert('Completa las libras y el precio de la bolsa.');data.customProducts[key]={name,lbs:l,cost:c,unitMode:'bag'}}else{let c=Number($('ccostlb').value);if(c<0||$('ccostlb').value==='')return alert('Completa el precio por libra.');data.customProducts[key]={name,costPerLb:c,unitMode:'lb'}}}let pr=products()[key],rec={id:crypto.randomUUID(),date:$('date').value,provider:$('provider').value,product:key,mode:pr.unitMode,unitCost:pr.unitMode==='lb'?Number(pr.costPerLb||0):Number(pr.cost||0)};if(pr.unitMode==='lb'){rec.lbs=Number($('lbs').value);if(!(rec.lbs>0))return alert('Indica cuántas libras recibiste.')}else{rec.bags=Number($('bags').value);if(!(rec.bags>0))return alert('Indica cuántas bolsas/sacos recibiste.')}data.purchases.push(rec);save();$('bags').value=1;$('lbs').value='';$('cname').value='';$('clbs').value='';$('ccost').value='';$('ccostlb').value=''};
-window.del=id=>{data.purchases=data.purchases.filter(x=>x.id!==id);save()};$('clear').onclick=()=>{if(confirm('¿Borrar todas las entregas de esta semana?')){data.purchases=data.purchases.filter(x=>!inWeek(x));save()}};
-$('imgDeliveries').onclick=()=>{const ps=data.purchases.filter(inWeek);const W=1800,pad=55,rowH=56;const H=Math.max(430,245+ps.length*rowH+155);const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='#071111';ctx.fillRect(0,0,W,H);ctx.fillStyle='#63ffe5';ctx.font='bold 38px Arial';ctx.fillText('ENTREGAS DE LA SEMANA',pad,72);ctx.fillStyle='#edfffb';ctx.font='24px Arial';ctx.fillText(ws+' al '+we,pad,115);const cols=[pad,245,465,850,1050,1230,1510];const headers=['Fecha','Proveedor','Producto','Cantidad','Libras','Costo por unidad','Costo total'];let y=185;ctx.fillStyle='#17342f';ctx.fillRect(pad-12,y-37,W-2*pad+24,52);ctx.fillStyle='#63ffe5';ctx.font='bold 22px Arial';headers.forEach((h,i)=>ctx.fillText(h,cols[i],y));y+=rowH;let sum=0;ps.forEach((x,j)=>{const z=totals(x),pr=products()[x.product];sum+=z.cost;if(j%2===0){ctx.fillStyle='#102420';ctx.fillRect(pad-12,y-35,W-2*pad+24,49)}ctx.fillStyle='#edfffb';ctx.font='21px Arial';[x.date,x.provider,pr?.name||'Producto',z.label,z.lbs.toFixed(2),z.unitLabel,money(z.cost)].forEach((v,i)=>{let str=String(v);const max=[155,190,350,185,145,220,190][i];while(ctx.measureText(str).width>max&&str.length>3)str=str.slice(0,-2)+'…';ctx.fillText(str,cols[i],y)});y+=rowH});if(!ps.length){ctx.fillStyle='#edfffb';ctx.font='23px Arial';ctx.fillText('Sin entregas registradas esta semana.',pad,y);y+=rowH}y+=28;ctx.fillStyle='#63ffe5';ctx.font='bold 28px Arial';ctx.fillText('TOTAL DE ENTREGAS: '+ps.length,pad,y);ctx.fillText('TOTAL A PAGAR: '+money(sum),850,y);c.toBlob(blob=>{if(!blob){alert('No se pudo crear la imagen');return}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='entregas_'+ws+'_'+we+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)},'image/png')};
-$('img').onclick=()=>{let ps=data.purchases.filter(inWeek),m=0,p=0;ps.forEach(x=>{let z=totals(x);x.provider==='Manuelito'?m+=z.cost:p+=z.cost});let rows=[['PAGOS A PROVEEDORES',''],[`Semana: ${ws} al ${we}`,''],['',''],...ps.map(x=>{let z=totals(x),pr=products()[x.product];return[`${x.date} · ${x.provider} · ${pr?.name||'Producto'} · ${z.label}`,money(z.cost)]}),['',''],['TOTAL MANUELITO',money(m)],['TOTAL PAPÁ',money(p)],['TOTAL A PAGAR',money(m+p)]];let W=1500,pad=60,rh=52,H=Math.max(700,pad*2+rows.length*rh+60),c=document.createElement('canvas');c.width=W;c.height=H;let ctx=c.getContext('2d');ctx.fillStyle='#071111';ctx.fillRect(0,0,W,H);ctx.textBaseline='middle';let y=pad;rows.forEach((r,i)=>{ctx.fillStyle=(i===0||i>=rows.length-3)?'#63ffe5':'#edfffb';ctx.font=i===0?'700 34px Arial':i>=rows.length-3?'700 22px Arial':'20px Arial';ctx.fillText(r[0],pad,y);if(r[1]){ctx.textAlign='right';ctx.fillStyle='#63ffe5';ctx.fillText(r[1],W-pad,y);ctx.textAlign='left'}y+=rh});c.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`pagos_${ws}_${we}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')};sync();render();
-</script></body></html>
+function aviso(txt){$('aviso').textContent=txt}
+const abre=v=>{$('hoja').classList.toggle('on',v);document.body.style.overflow=v?'hidden':'';aviso('');(v?$('cerrar'):$('abrir')).focus({preventScroll:true})};
+$('abrir').onclick=()=>{$('date').value=iso(new Date());$('toast').classList.remove('on');abre(true)};$('cerrar').onclick=()=>abre(false);
+$('hoja').onclick=e=>{if(e.target===$('hoja'))abre(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&$('hoja').classList.contains('on'))abre(false)});
+let reloj,ultima;const toast=(txt,id)=>{ultima=id;$('ttxt').textContent=txt;$('deshacer').hidden=!id;$('toast').classList.add('on');clearTimeout(reloj);reloj=setTimeout(()=>$('toast').classList.remove('on'),6000)};
+$('deshacer').onclick=()=>{data.purchases=data.purchases.filter(x=>x.id!==ultima);$('toast').classList.remove('on');save()};
+function save(){localStorage.setItem('maizControlV1',JSON.stringify(data));ir(ws)}
+function render(){
+ const ps=data.purchases.filter(inWeek).sort((a,b)=>b.date.localeCompare(a.date));let m=0,p=0;
+ ps.forEach(x=>{const z=totals(x);x.provider==='Manuelito'?m+=z.cost:p+=z.cost});
+ let debe=0,pagado=0;
+ for(const [i,n,tot] of[['m','Manuelito',m],['p','Papá',p]]){
+  const ya=Number(data.paid[ws]?.[n]||0),falta=Math.round((tot-ya)*100)/100,b=$(i+'b');debe+=Math.max(0,falta);pagado+=ya;
+  $(i).textContent=money(tot);$(i+'s').textContent=!ya?'':falta>0?'Faltan '+money(falta):falta<0?'Pagaste '+money(-falta)+' de más':'';
+  delete b.dataset.ok;b.disabled=!tot&&!ya;b.classList.toggle('ok',ya>0&&falta<=0);b.textContent=ya>0&&falta<=0?'Pagado ✓':'Marcar pagado';
+ }
+ $('t').textContent=money(debe);$('tit').textContent=!pagado?'Total a pagar':debe>0?'Falta por pagar':'Semana pagada';
+ $('rows').innerHTML=ps.length?ps.map(x=>{const z=totals(x),pr=products()[x.product],lb=pr?.unitMode==='lb'||x.mode==='lb',q=Number(x.bags||0);
+  const det=lb?`${z.lbs} lb, ${z.unitLabel}`:`${q} ${q===1?'saco':'sacos'}, ${+z.lbs.toFixed(2)} lb, ${z.unitLabel.replace(' / unidad',' cada uno')}`;
+  return `<li><span class="dia mut">${esc(fecha(x.date,{weekday:'short',day:'numeric'}))}</span><span class="quien">${esc(x.provider)}</span><div class="que"><p>${esc(pr?.name||'Producto')}</p><p class="mut">${esc(det)}</p></div><span class="precio">${money(z.cost)}</span><button class="del" type="button" data-id="${esc(x.id)}" aria-label="Borrar esta entrega">×</button></li>`}).join(''):'<li class="vacio">No hay entregas en esta semana.</li>';
+}
+const modo=()=>prod()==='other'?$('cmode').value:(products()[prod()]?.unitMode||'bag');
+function sync(){
+ const otro=prod()==='other',lb=modo()==='lb',ver=(s,v)=>document.querySelectorAll(s).forEach(e=>e.classList.toggle('hidden',!v));
+ ver('.otro',otro);ver('.obag',otro&&!lb);ver('.olb',otro&&lb);ver('#bagqty',!lb);ver('#lbqty',lb);
+ const pr=products()[prod()],u=otro?Number(lb?$('ccostlb').value:$('ccost').value):Number(lb?pr.costPerLb:pr.cost),c=u*Number(lb?$('lbs').value:$('bags').value);
+ $('previo').textContent=c>0?money(c):'';$('uni').textContent=Number($('bags').value)===1?'saco':'sacos';
+}
+$('form').addEventListener('input',()=>{aviso('');sync()});
+const paso=n=>{$('bags').value=Math.max(1,(Number($('bags').value)||0)+n);aviso('');sync()};
+$('mas').onclick=()=>paso(1);$('menos').onclick=()=>paso(-1);
+$('form').onsubmit=e=>{
+ e.preventDefault();let key=prod(),nuevo=null;const lb=modo()==='lb',cant=Number(lb?$('lbs').value:$('bags').value);
+ if(!$('date').value)return aviso('Elige la fecha.');
+ if(key==='other'){
+  const name=$('cname').value.trim();if(!name)return aviso('Escribe el nombre del producto.');
+  if(lb){const c=Number($('ccostlb').value);if(!(c>0))return aviso('Completa el precio por libra.');nuevo={name,costPerLb:c,unitMode:'lb'}}
+  else{const l=Number($('clbs').value),c=Number($('ccost').value);if(!(l>0)||!(c>0))return aviso('Completa las libras y el precio del saco.');nuevo={name,lbs:l,cost:c,unitMode:'bag'}}
+ }
+ if(!(cant>0))return aviso(lb?'Indica cuántas libras recibiste.':'Indica cuántos sacos recibiste.');
+ if(nuevo){key='custom_'+Date.now();data.customProducts[key]=nuevo}
+ const pr=products()[key],rec={id:crypto.randomUUID(),date:$('date').value,provider:document.querySelector('[name=prov]:checked').value,product:key,mode:pr.unitMode,unitCost:Number((lb?pr.costPerLb:pr.cost)||0)};
+ rec[lb?'lbs':'bags']=cant;data.purchases.push(rec);save();
+ $('bags').value=1;for(const i of['lbs','cname','clbs','ccost','ccostlb'])$(i).value='';sync();
+ abre(false);ir(rec.date);toast(`${rec.provider}, ${money(totals(rec).cost)} guardado.`,rec.id);
+};
+// Borrar pide un segundo toque para confirmar.
+const confirma=(b,txt,fn)=>{if(b.dataset.ok){fn();return}const antes=b.textContent;b.dataset.ok=1;b.textContent=txt;setTimeout(()=>{delete b.dataset.ok;b.textContent=antes},3500)};
+document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.prov,tot=data.purchases.filter(x=>inWeek(x)&&(x.provider==='Manuelito')===(n==='Manuelito')).reduce((s,x)=>s+totals(x).cost,0);
+ const pone=v=>{data.paid[ws]={...data.paid[ws]};if(v)data.paid[ws][n]=v;else delete data.paid[ws][n];save()};
+ if(b.classList.contains('ok'))confirma(b,'¿Quitar?',()=>pone(0));else pone(Math.round(tot*100)/100);
+});
+// Copia de seguridad: un archivo con todo. Al recuperarla solo se añade lo que falta, no borra nada.
+const textoCopia=()=>{let f;try{f=localStorage.getItem('maizControlCopia')}catch(e){}$('copiatxt').textContent='Tus entregas viven solo en este teléfono o navegador. '+(f?'Última copia: '+fecha(f,{day:'numeric',month:'long',year:'numeric'})+'.':'Todavía no has guardado una copia.')};
+$('copia').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='copia_pagos_'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);localStorage.setItem('maizControlCopia',iso(new Date()));textoCopia()};
+$('recupera').onclick=()=>$('archivo').click();
+$('archivo').onchange=async()=>{
+ const f=$('archivo').files[0];$('archivo').value='';if(!f)return;
+ try{
+  const c=JSON.parse(await f.text());if(!Array.isArray(c.purchases))throw 0;
+  const prods={...c.customProducts,...data.customProducts},hay=new Set(data.purchases.map(x=>x.id));
+  const nuevas=c.purchases.filter(x=>x&&typeof x.id==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.provider&&(base[x.product]||prods[x.product])&&!hay.has(x.id));
+  data.customProducts=prods;data.purchases.push(...nuevas);
+  for(const s in c.paid||{})data.paid[s]={...c.paid[s],...data.paid[s]};
+  save();toast(nuevas.length?`Se recuperaron ${nuevas.length} entregas.`:'Ya tenías todas esas entregas.');
+ }catch(e){toast('Ese archivo no es una copia de esta página.')}
+};
+$('rows').onclick=e=>{const b=e.target.closest('.del');if(b)confirma(b,'¿Sí?',()=>{data.purchases=data.purchases.filter(x=>x.id!==b.dataset.id);save()})};
+$('clear').onclick=()=>{if(data.purchases.some(inWeek))confirma($('clear'),'Toca otra vez',()=>{data.purchases=data.purchases.filter(x=>!inWeek(x));delete data.paid[ws];save();$('clear').textContent='Borrar semana';delete $('clear').dataset.ok})};
+$('imgDeliveries').onclick=()=>{const ps=data.purchases.filter(inWeek);const W=1800,pad=55,rowH=56;const H=Math.max(430,245+ps.length*rowH+155);const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='#071111';ctx.fillRect(0,0,W,H);ctx.fillStyle='#63ffe5';ctx.font='bold 38px Figtree, Arial';ctx.fillText('ENTREGAS DE LA SEMANA',pad,72);ctx.fillStyle='#edfffb';ctx.font='24px Figtree, Arial';ctx.fillText(ws+' al '+we,pad,115);const cols=[pad,245,465,850,1050,1230,1510];const headers=['Fecha','Proveedor','Producto','Cantidad','Libras','Costo por unidad','Costo total'];let y=185;ctx.fillStyle='#17342f';ctx.fillRect(pad-12,y-37,W-2*pad+24,52);ctx.fillStyle='#63ffe5';ctx.font='bold 22px Figtree, Arial';headers.forEach((h,i)=>ctx.fillText(h,cols[i],y));y+=rowH;let sum=0;ps.forEach((x,j)=>{const z=totals(x),pr=products()[x.product];sum+=z.cost;if(j%2===0){ctx.fillStyle='#102420';ctx.fillRect(pad-12,y-35,W-2*pad+24,49)}ctx.fillStyle='#edfffb';ctx.font='21px Figtree, Arial';[x.date,x.provider,pr?.name||'Producto',z.label,z.lbs.toFixed(2),z.unitLabel,money(z.cost)].forEach((v,i)=>{let str=String(v);const max=[155,190,350,185,145,220,190][i];while(ctx.measureText(str).width>max&&str.length>3)str=str.slice(0,-2)+'…';ctx.fillText(str,cols[i],y)});y+=rowH});if(!ps.length){ctx.fillStyle='#edfffb';ctx.font='23px Figtree, Arial';ctx.fillText('Sin entregas registradas esta semana.',pad,y);y+=rowH}y+=28;ctx.fillStyle='#63ffe5';ctx.font='bold 28px Figtree, Arial';ctx.fillText('TOTAL DE ENTREGAS: '+ps.length,pad,y);ctx.fillText('TOTAL A PAGAR: '+money(sum),850,y);c.toBlob(blob=>{if(!blob){toast('No se pudo crear la imagen.');return}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='entregas_'+ws+'_'+we+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)},'image/png')};
+const sello=(n,tot)=>{const ya=Number(data.paid[ws]?.[n]||0);return ya>0&&tot-ya<.005?' (PAGADO)':''};
+$('img').onclick=()=>{let ps=data.purchases.filter(inWeek),m=0,p=0;ps.forEach(x=>{let z=totals(x);x.provider==='Manuelito'?m+=z.cost:p+=z.cost});let rows=[['PAGOS A PROVEEDORES',''],[`Semana: ${ws} al ${we}`,''],['',''],...ps.map(x=>{let z=totals(x),pr=products()[x.product];return[`${x.date} · ${x.provider} · ${pr?.name||'Producto'} · ${z.label}`,money(z.cost)]}),['',''],['TOTAL MANUELITO'+sello('Manuelito',m),money(m)],['TOTAL PAPÁ'+sello('Papá',p),money(p)],['TOTAL DE LA SEMANA',money(m+p)]];let W=1500,pad=60,rh=52,H=Math.max(700,pad*2+rows.length*rh+60),c=document.createElement('canvas');c.width=W;c.height=H;let ctx=c.getContext('2d');ctx.fillStyle='#071111';ctx.fillRect(0,0,W,H);ctx.textBaseline='middle';let y=pad;rows.forEach((r,i)=>{ctx.fillStyle=(i===0||i>=rows.length-3)?'#63ffe5':'#edfffb';ctx.font=i===0?'700 34px Figtree, Arial':i>=rows.length-3?'700 22px Figtree, Arial':'20px Figtree, Arial';ctx.fillText(r[0],pad,y);if(r[1]){ctx.textAlign='right';ctx.fillStyle='#63ffe5';ctx.fillText(r[1],W-pad,y);ctx.textAlign='left'}y+=rh});c.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`pagos_${ws}_${we}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')};
+textoCopia();sync();ir(today);
+</script>
+</body>
+</html>
